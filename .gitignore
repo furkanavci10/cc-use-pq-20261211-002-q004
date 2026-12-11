@@ -1,0 +1,6 @@
+*.vvp
+*.vcd
+*.fst
+*.log
+build/
+

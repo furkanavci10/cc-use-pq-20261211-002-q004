@@ -14,6 +14,8 @@ test:
 	$(VVP) "$(OUT)/charge.vvp"
 	$(IVERILOG) -g2012 $(INC) -s ledger_tb -o "$(OUT)/ledger.vvp" $(RTL) tests/ledger_tb.sv
 	$(VVP) "$(OUT)/ledger.vvp"
+	$(IVERILOG) -g2012 $(INC) -s voyage_tb -o "$(OUT)/voyage.vvp" $(RTL) tests/voyage_tb.sv
+	$(VVP) "$(OUT)/voyage.vvp"
 
 acceptance:
 	mkdir -p "$(OUT)"

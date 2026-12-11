@@ -108,6 +108,12 @@ module shore_ledger (
     wire [15:0] account_delivered;
     wire [2:0] account_outstanding;
     wire account_limited;
+    wire [4:0] voyage_status;
+    wire [159:0] voyage_view;
+    wire voyage_fire = fire && request_op == `OP_VOYAGE;
+    wire [15:0] voyage_id = request_data[31:16];
+    wire [15:0] voyage_side_session = request_data[47:32];
+    wire [23:0] voyage_cut = {12'b0, request_data[59:48]};
 
     wire is_cancel = request_op == `OP_CANCEL;
     wire rate_commit = fire && request_op == `OP_RATE_SET && decision == `ST_OK;
@@ -425,6 +431,32 @@ module shore_ledger (
         .invoice_record(invoice_record)
     );
 
+    voyage_ledger voyages (
+        .clk(clk), .rst(rst),
+        .bay(request_bay),
+        .fire(voyage_fire),
+        .sub_op(request_data[3:0]),
+        .voyage_id(voyage_id),
+        .request_session(voyage_side_session),
+        .cut_value(voyage_cut),
+        .live_units(units),
+        .live_price(price),
+        .live_active(active),
+        .sample_commit(sample_commit),
+        .sample_bay(request_bay),
+        .sample_delta(sample_units),
+        .session_opened(open_session),
+        .open_bay(request_bay),
+        .open_session_id(request_session),
+        .session_finished(post_invoice),
+        .finish_bay(request_bay),
+        .finish_session(session_id),
+        .finish_units(units),
+        .finish_price(price),
+        .voyage_status(voyage_status),
+        .voyage_view(voyage_view)
+    );
+
     decision_bus arbiter (
         .op(request_op),
         .bay(request_bay),
@@ -461,6 +493,8 @@ module shore_ledger (
         .charge_view(charge_view),
         .totals_view(totals_view),
         .account_view(account_view),
+        .voyage_status(voyage_status),
+        .voyage_view(voyage_view),
         .decision(decision),
         .answer(answer),
         .changes(changes),

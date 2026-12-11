@@ -28,13 +28,16 @@ module command_gate (
     reg session_required;
     reg body_ok;
     reg known;
+    reg [3:0] voyage_sub;
     wire response_space = !response_valid || response_ready;
     wire close_opcode = request_op == `OP_FINISH || request_op == `OP_CANCEL;
+    wire voyage_op = request_op == `OP_VOYAGE;
 
     always @* begin
         session_required = 1'b0;
         body_ok = 1'b0;
         known = 1'b1;
+        voyage_sub = request_data[3:0];
         case (request_op)
             `OP_RATE_SET: begin
                 body_ok = request_data[63:24] == 0 && request_data[15:0] != 0;
@@ -73,6 +76,33 @@ module command_gate (
             `OP_EVENT: begin
                 body_ok = request_bay == 0 &&
                           request_data[63:32] == 0 && request_data[31:0] != 0;
+            end
+            `OP_VOYAGE: begin
+                case (voyage_sub)
+                    `VOY_LINK_FIRST, `VOY_LINK_NEXT: begin
+                        // Sub-op in [3:0], voyage id in [31:16], observed
+                        // session id in [47:32]; both ids must be non-zero.
+                        body_ok = request_data[63:48] == 0 &&
+                                  request_data[31:16] != 0 &&
+                                  request_data[47:32] != 0;
+                    end
+                    `VOY_BOUNDARY: begin
+                        // Sub-op [3:0], voyage id [31:16], session [47:32],
+                        // 12-bit boundary meter reading [59:48].
+                        body_ok = request_data[63:60] == 0 &&
+                                  request_data[31:16] != 0 &&
+                                  request_data[47:32] != 0;
+                    end
+                    `VOY_PENDING, `VOY_ACCOUNT: begin
+                        // Sub-op [3:0], voyage id [31:16]; the berth is the
+                        // addressed request bay, so no session field is used.
+                        body_ok = request_data[63:32] == 0 &&
+                                  request_data[31:16] != 0;
+                    end
+                    default: begin
+                        body_ok = 1'b0;
+                    end
+                endcase
             end
             default: begin
                 known = 1'b0;

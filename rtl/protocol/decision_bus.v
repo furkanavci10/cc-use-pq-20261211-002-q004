@@ -36,6 +36,8 @@ module decision_bus (
     input wire [159:0] charge_view,
     input wire [159:0] totals_view,
     input wire [159:0] account_view,
+    input wire [4:0] voyage_status,
+    input wire [159:0] voyage_view,
     output reg [4:0] decision,
     output reg [159:0] answer,
     output reg changes,
@@ -147,6 +149,16 @@ module decision_bus (
                 end
                 `OP_ACCOUNT: begin
                     answer = account_view;
+                end
+                `OP_VOYAGE: begin
+                    answer = voyage_view;
+                    decision = voyage_status;
+                    // Reads never move the audit log; state-changing voyage
+                    // commands are recorded like any other mutation.
+                    changes = op == `OP_VOYAGE &&
+                              (request_data[3:0] == `VOY_LINK_FIRST ||
+                               request_data[3:0] == `VOY_LINK_NEXT ||
+                               request_data[3:0] == `VOY_BOUNDARY);
                 end
                 default: begin
                     decision = `ST_FORMAT;

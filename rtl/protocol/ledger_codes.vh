@@ -15,6 +15,12 @@
 `define OP_EVENT       4'd13
 `define OP_ACCOUNT     4'd14
 `define OP_POLICY      4'd15
+`define OP_VOYAGE      4'd0
+`define VOY_LINK_FIRST 4'd1
+`define VOY_LINK_NEXT  4'd2
+`define VOY_BOUNDARY   4'd3
+`define VOY_PENDING    4'd4
+`define VOY_ACCOUNT    4'd5
 `define ST_OK          5'd0
 `define ST_FORMAT      5'd1
 `define ST_BUSY        5'd2
